@@ -2,6 +2,7 @@ import { JSDOM } from "jsdom";
 
 import { extractProducts, extractSchemaTypes } from "./content.js";
 import { findAmounts } from "./diff.js";
+import { queryAllInOrder } from "./dom-order.js";
 import { extractPricingTable } from "./pricing.js";
 import { certificationsOf, heroOf, integrationNamesOf, releasesOf, rolesOf } from "./signals.js";
 
@@ -111,7 +112,7 @@ function absolute(href: string | null, base: string): string | undefined {
 
 function outlineOf(doc: Document): PageFacts["outline"] {
   const outline: { level: 1 | 2 | 3; text: string }[] = [];
-  for (const heading of Array.from(doc.querySelectorAll("h1, h2, h3"))) {
+  for (const heading of queryAllInOrder(doc, "h1, h2, h3")) {
     const text = norm(heading.textContent);
     if (!text) continue;
     outline.push({ level: Number(heading.tagName.slice(1)) as 1 | 2 | 3, text: clip(text, MAX_TEXT) });
@@ -123,10 +124,11 @@ function outlineOf(doc: Document): PageFacts["outline"] {
 function ctasOf(doc: Document, base: string): { text: string; href?: string }[] {
   const seen = new Set<string>();
   const result: { text: string; href?: string }[] = [];
-  const candidates = doc.querySelectorAll(
+  const candidates = queryAllInOrder(
+    doc,
     'button:not([type="reset"]), [role="button"], input[type="submit"], input[type="button"], a[href][class], a[href][data-cta]',
   );
-  for (const element of Array.from(candidates)) {
+  for (const element of candidates) {
     const tag = element.tagName.toLowerCase();
     const isAnchor = tag === "a";
     const prominent = !isAnchor
@@ -159,7 +161,7 @@ function pricingOf(doc: Document): PageFacts["pricing"] {
   const body = doc.body;
   if (!body) return undefined;
   const picked: Element[] = [];
-  for (const element of Array.from(body.querySelectorAll(PRICE_TAGS))) {
+  for (const element of queryAllInOrder(body, PRICE_TAGS)) {
     const text = norm(element.textContent);
     if (!text || text.length > MAX_TEXT) continue;
     const amounts = findAmounts(text);
@@ -216,7 +218,7 @@ function planOf(price: Element, allPrices: Element[]): string | undefined {
     if (labelled && norm(labelled)) return clip(norm(labelled), 40);
     const inside = allPrices.filter((other) => ancestor?.contains(other)).length;
     if (inside > 2) return undefined;
-    for (const heading of Array.from(ancestor.querySelectorAll("h1, h2, h3, h4, h5, h6"))) {
+    for (const heading of queryAllInOrder(ancestor, "h1, h2, h3, h4, h5, h6")) {
       if (heading.contains(price) || price.contains(heading)) continue;
       const text = norm(heading.textContent);
       if (text && text.length <= 40 && findAmounts(text).length === 0) return text;

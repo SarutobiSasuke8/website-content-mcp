@@ -170,7 +170,7 @@ per second) or fetch pages individually with `content_get_page`.
 
 ## Requirements
 
-- Node.js 22+
+- Node.js 22.13 or newer
 
 ## Install
 

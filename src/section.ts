@@ -1,5 +1,7 @@
 import { JSDOM } from "jsdom";
 
+import { queryAllInOrder } from "./dom-order.js";
+
 export interface SectionHint {
   /** CSS selector; every match is kept. */
   selector?: string;
@@ -21,14 +23,14 @@ export function restrictHtml(html: string, url: string, hint: SectionHint): stri
   if (hint.selector) {
     let matches: Element[];
     try {
-      matches = Array.from(doc.querySelectorAll(hint.selector));
+      matches = queryAllInOrder(doc, hint.selector);
     } catch {
       throw new Error(`The CSS selector '${hint.selector}' is not valid.`);
     }
     for (const element of matches) kept.push(element.outerHTML);
   } else if (hint.section) {
     const needle = hint.section.trim().toLowerCase();
-    const headings = Array.from(doc.querySelectorAll("h1, h2, h3, h4, h5, h6"));
+    const headings = queryAllInOrder(doc, "h1, h2, h3, h4, h5, h6");
     const start = headings.find((heading) => (heading.textContent ?? "").replace(/\s+/gu, " ").trim().toLowerCase().includes(needle));
     if (start) {
       const level = Number(start.tagName.slice(1));
