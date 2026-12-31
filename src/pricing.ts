@@ -9,6 +9,8 @@
  * converted.
  */
 
+import { queryAllInOrder } from "./dom-order.js";
+
 export type BillingPeriod = "month" | "year" | "quarter" | "week" | "day" | "one-off";
 
 export interface PlanPrice {
@@ -201,7 +203,7 @@ function planFromCard(name: string, position: number, elements: Element[], pageU
   const holder = elements[0]?.ownerDocument.createElement("div");
   if (!holder) return undefined;
   for (const element of elements) holder.append(element.cloneNode(true));
-  for (const candidate of Array.from(holder.querySelectorAll(`h1, h6, ${HEADING}`))) {
+  for (const candidate of queryAllInOrder(holder, `h1, h6, ${HEADING}`)) {
     if (norm(candidate.textContent) === name) {
       candidate.remove();
       break;
@@ -253,7 +255,7 @@ function planFromCard(name: string, position: number, elements: Element[], pageU
 
 function promosOf(doc: Document): string[] {
   const found: string[] = [];
-  for (const element of Array.from(doc.body.querySelectorAll("p, span, div, a, strong, li, h1, h2, h3, h4, small, b"))) {
+  for (const element of queryAllInOrder(doc.body, "p, span, div, a, strong, li, h1, h2, h3, h4, small, b")) {
     const text = norm(element.textContent);
     // A question is an FAQ entry, not a banner.
     if (!text || text.length > 160 || text.endsWith("?") || !PROMO.test(text)) continue;
@@ -274,7 +276,7 @@ export function extractPricingTable(doc: Document): PricingTable | undefined {
   const plans: PlanPrice[] = [];
   const seen = new Set<string>();
   let position = 0;
-  for (const heading of Array.from(body.querySelectorAll(HEADING))) {
+  for (const heading of queryAllInOrder(body, HEADING)) {
     const name = norm(heading.textContent);
     // A question heading is an FAQ entry, not a plan.
     if (!name || name.length > 60 || name.endsWith("?") || parseMoney(name).length > 0 || SKIPPED_HEADING.test(name)) continue;

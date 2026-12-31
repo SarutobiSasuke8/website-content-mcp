@@ -4,6 +4,8 @@
  * positioning. All are observed text, bounded in size and never inferred.
  */
 
+import { queryAllInOrder } from "./dom-order.js";
+
 export interface RoleFact {
   title: string;
   href?: string;
@@ -78,7 +80,7 @@ export function rolesOf(doc: Document, base: string): RoleFact[] {
   const roles: RoleFact[] = [];
   const seen = new Set<string>();
   let department: string | undefined;
-  for (const element of Array.from(doc.body?.querySelectorAll("h2, h3, h4, a[href]") ?? [])) {
+  for (const element of (doc.body ? queryAllInOrder(doc.body, "h2, h3, h4, a[href]") : [])) {
     if (/^H[2-4]$/u.test(element.tagName)) {
       const text = norm(element.textContent);
       department = text && text.length <= 60 ? text : undefined;
@@ -111,7 +113,7 @@ export function integrationNamesOf(doc: Document): string[] {
     if (!text || text.length < 2 || text.length > 40 || /^(?:learn more|read more|view|see|all|logo|image|icon|partner|integration)s?\b/iu.test(text)) return;
     if (!names.some((name) => name.toLowerCase() === text.toLowerCase())) names.push(text);
   };
-  for (const element of Array.from(doc.body?.querySelectorAll("img[alt], h3, h4, li > a, a[href] > span, [class*='integration' i] a, [class*='partner' i] a") ?? [])) {
+  for (const element of (doc.body ? queryAllInOrder(doc.body, "img[alt], h3, h4, li > a, a[href] > span, [class*='integration' i] a, [class*='partner' i] a") : [])) {
     if (element.closest("nav, header, footer")) continue;
     add(element.tagName === "IMG" ? element.getAttribute("alt")?.replace(/\s*logo$/iu, "") : element.textContent);
     if (names.length >= MAX_NAMES) break;
@@ -129,7 +131,7 @@ export function certificationsOf(doc: Document): string[] {
 export function releasesOf(doc: Document): ReleaseFact[] {
   const releases: ReleaseFact[] = [];
   const seen = new Set<string>();
-  for (const heading of Array.from(doc.body?.querySelectorAll("h2, h3, h4") ?? [])) {
+  for (const heading of (doc.body ? queryAllInOrder(doc.body, "h2, h3, h4") : [])) {
     const text = norm(heading.textContent);
     if (!text || text.length > 120 || !RELEASE_HEADING.test(text)) continue;
     if (seen.has(text)) continue;

@@ -60,6 +60,13 @@ This section combines the previously staged 0.4.0 notes (below, under "Earlier
   instead of every cached page.
 - The contract suite covers the three new tools and the `site` argument.
 
+### Release preparation, 2026-12-31
+
+- Cleared the production audit, which the release workflow runs before publishing: `jsdom` 26.1.0 to 29.1.1 (patched `parse5`), and patched `ws` and `hono` through the lockfile. `npm audit --omit=dev --audit-level=high` reports no findings.
+- Node.js 22.13 or newer is now required, because `jsdom` 29 needs it.
+- Page order is kept under the new `jsdom`. From version 27 it can return matches for a mixed selector list grouped by selector instead of in page order, which put pricing plans in the wrong order. Queries that read a page top to bottom now go through `queryAllInOrder` (`src/dom-order.ts`).
+- `server.json` description shortened to fit the MCP Registry limit of 100 characters. The old text was 191 characters and would have been refused on publish.
+
 ### Documentation
 
 - SECURITY.md states the proxy trust boundary and that the client IP is used
